@@ -114,11 +114,22 @@ export default function ImagerySelectionMap({
       },
       layers: [
         {
+          // 米白宣纸底色：影像未加载或半透明时透出主题色
+          id: "canvas-wash",
+          type: "background",
+          paint: { "background-color": "#eef1e4" },
+        },
+        {
           id: "imagery",
           type: "raster",
           source: "imagery",
           paint: {
-            "raster-opacity": 1,
+            // 青绿水洗：降低不透明度并提亮，与青绿米白主题融合
+            "raster-opacity": 0.6,
+            "raster-saturation": -0.32,
+            "raster-brightness-min": 0.3,
+            "raster-brightness-max": 1,
+            "raster-contrast": -0.06,
             "raster-resampling": "linear",
           },
         },

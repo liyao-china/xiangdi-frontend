@@ -24,6 +24,69 @@ import type {
 } from "./types";
 
 type Stage = "select" | "terrain" | "place" | "analyze";
+type StudioIconName =
+  | "analyze"
+  | "layers"
+  | "place"
+  | "select"
+  | "sun"
+  | "terrain";
+
+function StudioIcon({ name }: { name: StudioIconName }) {
+  const paths: Record<StudioIconName, React.ReactNode> = {
+    select: (
+      <>
+        <circle cx="12" cy="12" r="6.5" strokeDasharray="2.5 2.5" />
+        <path d="M7 3.5H3.5V7M17 3.5h3.5V7M7 20.5H3.5V17M17 20.5h3.5V17" />
+      </>
+    ),
+    terrain: (
+      <>
+        <path d="M3 17.5 8.8 9l3.1 4.2 2.3-3.1L21 17.5" />
+        <path d="M5.5 20h13M9 17.5l3-4.3" />
+      </>
+    ),
+    place: (
+      <>
+        <path d="M12 21s6-5.4 6-11a6 6 0 1 0-12 0c0 5.6 6 11 6 11Z" />
+        <circle cx="12" cy="10" r="2.2" />
+      </>
+    ),
+    analyze: (
+      <>
+        <path d="M4 19V9M10 19V5M16 19v-7M22 19V3" />
+        <path d="M2.5 19.5h20" />
+      </>
+    ),
+    sun: (
+      <>
+        <circle cx="12" cy="12" r="3.5" />
+        <path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" />
+      </>
+    ),
+    layers: (
+      <>
+        <path d="m12 3 8.5 5L12 13 3.5 8 12 3Z" />
+        <path d="m5 12 7 4 7-4M5 16l7 4 7-4" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      aria-hidden="true"
+      className="studio-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {paths[name]}
+    </svg>
+  );
+}
 
 function bboxAround([longitude, latitude]: [number, number]): BBox {
   return {
@@ -258,8 +321,8 @@ export default function XiangdiApp() {
         </form>
 
         <div className="header-actions">
-          <button aria-label="日照模式">☀</button>
-          <button aria-label="图层">◇</button>
+          <button aria-label="日照模式"><StudioIcon name="sun" /></button>
+          <button aria-label="图层"><StudioIcon name="layers" /></button>
           <div className="user-orb">山</div>
         </div>
       </header>
@@ -303,10 +366,10 @@ export default function XiangdiApp() {
 
       <nav className="tool-rail glass" aria-label="工作步骤">
         {[
-          { id: "select", icon: "◌", label: "圈选" },
-          { id: "terrain", icon: "⌁", label: "地形" },
-          { id: "place", icon: "◇", label: "放置" },
-          { id: "analyze", icon: "▥", label: "分析" },
+          { id: "select", icon: "select" as const, label: "圈选" },
+          { id: "terrain", icon: "terrain" as const, label: "地形" },
+          { id: "place", icon: "place" as const, label: "放置" },
+          { id: "analyze", icon: "analyze" as const, label: "分析" },
         ].map((item) => (
           <button
             key={item.id}
@@ -321,7 +384,7 @@ export default function XiangdiApp() {
               else if (localAOI) setStage(item.id as Stage);
             }}
           >
-            <span>{item.icon}</span>
+            <span><StudioIcon name={item.icon} /></span>
             {item.label}
           </button>
         ))}
@@ -372,19 +435,21 @@ export default function XiangdiApp() {
           <div className="metric-grid">
             <div>
               <span>平均坡度</span>
-              <strong>
+              <strong className={!analysis ? "metric-empty" : undefined}>
                 {analysis ? `${analysis.metrics.slope_at_building_deg}°` : "—"}
               </strong>
               <small>建设友好度</small>
             </div>
             <div>
               <span>距水系</span>
-              <strong>{formatDistance(analysis?.metrics.water_distance_m)}</strong>
+              <strong className={!analysis ? "metric-empty" : undefined}>
+                {formatDistance(analysis?.metrics.water_distance_m)}
+              </strong>
               <small>空间关系</small>
             </div>
             <div>
               <span>前向开敞</span>
-              <strong>
+              <strong className={!analysis ? "metric-empty" : undefined}>
                 {analysis
                   ? `${Math.round((analysis.metrics.front_open_ratio ?? 0) * 100)}`
                   : "—"}
@@ -393,7 +458,9 @@ export default function XiangdiApp() {
             </div>
             <div>
               <span>距道路</span>
-              <strong>{formatDistance(analysis?.metrics.road_distance_m)}</strong>
+              <strong className={!analysis ? "metric-empty" : undefined}>
+                {formatDistance(analysis?.metrics.road_distance_m)}
+              </strong>
               <small>交通可达</small>
             </div>
           </div>
